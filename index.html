@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小兔闯关｜陷阱躲避</title>
+<style>
+  :root{
+    --bg1:#fff6da;
+    --bg2:#ffe6a9;
+    --panel:#fffdf4;
+    --panelBorder:#f6df9a;
+    --brown:#6f3b15;
+    --orange:#ff8f3c;
+    --red:#ff6171;
+    --yellow:#ffd95a;
+    --sky:#fff2cf;
+    --shadow:0 14px 28px rgba(96,56,23,.16);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;min-height:100vh;
+    font-family:"Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color:#4f2a12;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(255,255,255,.9), transparent 18%),
+      radial-gradient(circle at 88% 4%, rgba(255,225,133,.52), transparent 24%),
+      linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);
+    overflow-x:hidden;
+  }
+  .page{width:min(1480px,100%);margin:0 auto;padding:18px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+  .title-wrap{display:flex;align-items:center;gap:12px;}
+  .logo-bunny{
+    width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:35px;
+    background:linear-gradient(145deg,#fff,#ffe692);box-shadow:var(--shadow);border:4px solid #fff;
+  }
+  h1{
+    margin:0;line-height:1.03;font-size:clamp(28px,3vw,48px);color:#fff;
+    text-shadow:0 4px 0 #7a3b12,3px 0 0 #7a3b12,-3px 0 0 #7a3b12,0 -3px 0 #7a3b12,0 8px 16px rgba(0,0,0,.22);
+    letter-spacing:1px;
+  }
+  .sub-title{font-weight:900;color:#7d3d13;font-size:15px;margin-top:4px;}
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
+  button,select,textarea,input{font-family:inherit;}
+  .btn{
+    border:0;padding:11px 15px;border-radius:999px;background:linear-gradient(180deg,#fff8d4,#ffd56e);
+    color:#6b320f;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #b36b21,0 10px 16px rgba(87,43,13,.17);
+    transition:.12s transform,.12s filter;white-space:nowrap;
+  }
+  .btn:hover{filter:brightness(1.04);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b36b21,0 4px 10px rgba(87,43,13,.18);}
+  .btn.primary{background:linear-gradient(180deg,#ffb447,#ff722f);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15);box-shadow:0 5px 0 #b84217,0 10px 16px rgba(87,43,13,.17);}
+  .btn.danger{background:linear-gradient(180deg,#ff8d95,#ff4f61);color:#fff;box-shadow:0 5px 0 #ba2432,0 10px 16px rgba(87,43,13,.17);}
+  .btn.small{padding:8px 12px;font-size:13px;box-shadow:0 4px 0 #b36b21,0 8px 12px rgba(87,43,13,.13);}
+  .layout{display:grid;grid-template-columns:330px 1fr 330px;gap:14px;align-items:start;}
+  .panel{
+    background:rgba(255,253,244,.92);border:4px solid var(--panelBorder);border-radius:28px;padding:14px;box-shadow:var(--shadow);backdrop-filter:blur(4px);
+  }
+  .panel h2{margin:0 0 10px;font-size:20px;color:#7a3b12;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .hint{font-size:13px;line-height:1.45;color:#8a5a2d;margin:4px 0 10px;}
+  .student-list{display:flex;flex-wrap:wrap;gap:7px;max-height:228px;overflow:auto;padding:4px 2px 8px;}
+  .chip{border:2px solid #f2c866;background:#fff9df;color:#713811;border-radius:999px;padding:8px 10px;font-weight:900;cursor:pointer;font-size:13px;transition:.12s;}
+  .chip:hover{transform:translateY(-2px);}
+  .chip.selected{background:#9ee775;border-color:#39a340;color:#23550e;}
+  .selected-players{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .player-row{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:8px;background:#fff8dc;border:2px solid rgba(122,59,18,.15);border-radius:16px;padding:6px 8px;}
+  .rabbit-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:3px solid rgba(255,255,255,.9);box-shadow:0 3px 7px rgba(0,0,0,.18);font-size:17px;}
+  .player-name{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mini-btn{border:0;border-radius:10px;background:#fff;color:#7d3d13;font-weight:900;padding:5px 7px;cursor:pointer;border:1px solid #f0c36b;}
+  .edit-box{display:none;margin-top:10px;}
+  .edit-box.show{display:block;}
+  textarea{width:100%;min-height:110px;resize:vertical;border:2px solid #f0c36b;border-radius:16px;padding:10px;font-weight:700;color:#5b2d13;background:#fffdf1;}
+  .game-wrap{position:relative;}
+  .current-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;background:linear-gradient(180deg,#fff7ce,#ffe083);border:4px solid #fff;border-radius:24px;padding:10px 14px;box-shadow:var(--shadow);}
+  .current-player{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:1000;color:#7a3b12;}
+  .turn-pill{background:#fff;border:2px dashed #d68b2b;border-radius:999px;padding:7px 10px;font-size:14px;font-weight:900;}
+
+  .scene-card{
+    position:relative;border-radius:34px;overflow:hidden;box-shadow:0 18px 34px rgba(67,37,12,.18);border:5px solid rgba(255,255,255,.82);
+    background:linear-gradient(180deg,#fff0c8 0%,#f5f2ca 42%,#d9efb8 43%,#b6dc84 100%);
+    padding:14px 16px 18px;
+  }
+  .scene-card::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(circle at 16% 14%, rgba(255,255,255,.96), transparent 10%),
+      radial-gradient(circle at 80% 10%, rgba(255,255,255,.86), transparent 10%),
+      radial-gradient(circle at 32% 23%, rgba(255,255,255,.48), transparent 6%),
+      radial-gradient(circle at 66% 18%, rgba(255,255,255,.40), transparent 6%),
+      linear-gradient(180deg, rgba(255,247,216,.9) 0%, rgba(245,250,219,.78) 36%, rgba(176,224,109,.10) 100%);
+    pointer-events:none;
+  }
+  .scene-title{
+    position:absolute;left:18px;top:16px;z-index:4;background:#5f300d;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:1000;box-shadow:0 6px 12px rgba(0,0,0,.12);
+  }
+  .board{
+    position:relative;z-index:2;width:min(100%,920px);margin:0 auto;aspect-ratio:4/3;min-height:520px;
+  }
+  .board::before{
+    content:"";position:absolute;left:8%;right:8%;top:13%;bottom:7%;z-index:1;
+    border-radius:50% 50% 47% 47% / 44% 44% 56% 56%;
+    background:
+      radial-gradient(circle at 34% 28%, rgba(255,255,255,.18), transparent 18%),
+      radial-gradient(circle at 64% 55%, rgba(255,255,255,.12), transparent 14%),
+      linear-gradient(180deg,#73d760 0%, #4fbd48 62%, #36a73f 100%);
+    box-shadow:inset 0 10px 0 rgba(255,255,255,.18), inset 0 -14px 0 rgba(20,92,34,.16), 0 20px 26px rgba(52,88,22,.22);
+  }
+  .board::after{
+    content:"";position:absolute;left:10%;right:10%;bottom:4%;height:13%;z-index:0;
+    background:radial-gradient(ellipse at center, rgba(40,56,18,.28), rgba(40,56,18,0) 68%);filter:blur(10px);
+  }
+  .board-grid{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.12;
+    background:
+      linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px);
+    background-size:32px 32px;
+    clip-path:ellipse(42% 36% at 50% 52%);
+  }
+  .ring-guide{position:absolute;z-index:2;pointer-events:none;border-radius:50%;border:3px dashed rgba(255,255,255,.22);}
+  .ring-guide.outer{left:13%;top:20%;width:74%;height:64%;}
+  .ring-guide.mid{left:23%;top:29%;width:54%;height:44%;}
+  .ring-guide.inner{left:38.5%;top:40.5%;width:23%;height:19%;}
+  .ladder{position:absolute;z-index:4;pointer-events:none;width:70px;height:18px;transform-origin:center center;left:0;top:0;}
+  .ladder::before,.ladder::after{content:"";position:absolute;top:0;bottom:0;width:6px;border-radius:999px;background:#7d4a1d;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15);}
+  .ladder::before{left:0;}
+  .ladder::after{right:0;}
+  .ladder .rung{position:absolute;left:7px;right:7px;height:4px;border-radius:999px;background:#966033;box-shadow:inset 0 -1px 0 rgba(0,0,0,.12);}
+  .ladder .r1{top:3px;}
+  .ladder .r2{top:7px;}
+  .ladder .r3{top:11px;}
+  .ladder.outerToMid{}
+  .ladder.midToInner{}
+  .mini-bush{position:absolute;z-index:2;pointer-events:none;width:56px;height:26px;border-radius:999px;background:linear-gradient(180deg,#8fe76e,#56be4d);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08);}
+  .mini-bush.b1{left:16%;top:22%;}
+  .mini-bush.b2{right:15%;top:24%;}
+  .mini-bush.b3{left:18%;bottom:18%;}
+  .mini-bush.b4{right:18%;bottom:18%;}
+
+  .cell{
+    position:absolute;width:5.25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:3;display:grid;place-items:center;
+    background:linear-gradient(180deg,#ffe990,#ffd95a);border:3px solid #fff6c8;box-shadow:0 4px 0 rgba(123,87,17,.18), inset 0 -5px 0 rgba(210,156,35,.18);
+  }
+  .cell::after{content:"";position:absolute;inset:18%;border-radius:50%;border:2px dashed rgba(175,117,17,.22);}
+  .cell.start{background:linear-gradient(180deg,#fff5a7,#ffca47);}
+  .cell.finish{background:linear-gradient(180deg,#b6efff,#58c4ff);border-color:#e6fbff;box-shadow:0 4px 0 rgba(36,110,155,.18), inset 0 -5px 0 rgba(34,128,183,.17);}
+  .cell.trap{
+    background:radial-gradient(circle at 50% 40%, #101010 0 42%, #281811 43% 66%, #6d4219 67% 100%);
+    border-color:rgba(255,255,255,.22);
+    box-shadow:inset 0 8px 16px rgba(0,0,0,.78), 0 4px 0 rgba(94,54,22,.14), 0 0 18px rgba(90,25,10,.18);
+    animation:trapPulse .85s ease-in-out infinite alternate;
+  }
+  .cell.trap::after{display:none;}
+  @keyframes trapPulse{from{filter:brightness(.92);transform:translate(-50%,-50%) scale(1);}to{filter:brightness(1.08);transform:translate(-50%,-50%) scale(1.06);}}
+  .cell .label{
+    position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+    background:rgba(255,255,255,.96);border:2px solid rgba(122,59,18,.14);border-radius:999px;
+    padding:1px 6px;font-size:11px;color:#6b3813;font-weight:1000;white-space:nowrap;box-shadow:0 4px 8px rgba(0,0,0,.08);
+  }
+  .finish-flag{position:absolute;left:56%;top:37%;z-index:8;transform:translateX(18px);background:linear-gradient(180deg,#5ec8ff,#2b8cff);color:#fff;border-radius:18px;padding:7px 11px;font-size:15px;font-weight:1000;box-shadow:0 8px 16px rgba(28,71,131,.25);}
+  .start-sign{position:absolute;left:10%;bottom:21%;z-index:6;background:linear-gradient(180deg,#ffef91,#ffbf39);color:#6f360f;border-radius:18px;padding:6px 10px;font-weight:1000;box-shadow:0 8px 16px rgba(143,95,20,.25);}
+
+  .carrot-station{
+    position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);z-index:7;width:78px;height:78px;border-radius:50%;cursor:pointer;
+    display:grid;place-items:center;background:radial-gradient(circle at 50% 50%, #ffd789 0 10%, #ff8f3c 11% 54%, #e86422 55% 100%);
+    box-shadow:inset 0 8px 0 rgba(255,255,255,.25), inset 0 -9px 0 rgba(0,0,0,.12), 0 10px 20px rgba(49,77,20,.18);
+    border:6px solid #fff;
+  }
+  .carrot-station::before{display:none;content:"";}
+  .carrot-ring{position:absolute;inset:8px;border-radius:50%;border:7px solid #2aa86b;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);}
+  .carrot{width:36px;height:36px;position:relative;transform-origin:50% 50%;transition:transform 1s cubic-bezier(.16,.85,.32,1.2);filter:drop-shadow(0 6px 4px rgba(0,0,0,.14));opacity:.97;z-index:2;}
+  .carrot .leaf{position:absolute;width:30px;height:15px;left:3px;top:1px;background:linear-gradient(90deg,#176f33,#45c25b,#167a36);clip-path:polygon(50% 0, 63% 40%, 100% 24%, 72% 57%, 95% 100%, 56% 72%, 50% 100%, 43% 70%, 4% 100%, 29% 57%, 0 24%, 38% 39%);}
+  .carrot .root{position:absolute;left:11px;top:10px;width:14px;height:23px;background:linear-gradient(180deg,#ff9a3d,#ff682c);clip-path:polygon(50% 0, 100% 14%, 72% 100%, 28% 100%, 0 14%);border-radius:14px 14px 22px 22px;}
+  .carrot.spinning{animation:spinCarrot .9s ease-in-out;}
+  @keyframes spinCarrot{to{transform:rotate(1080deg) scale(1.08);}}
+
+  .token{
+    position:absolute;width:36px;height:44px;transform:translate(-50%,-76%);z-index:20;
+    transition:left .42s ease, top .42s ease, transform .2s ease, opacity .2s ease;pointer-events:none;
+    filter:drop-shadow(0 8px 6px rgba(0,0,0,.18));
+  }
+  .token .base{position:absolute;left:6px;right:6px;bottom:0;height:10px;background:var(--rabbit-color);border-radius:999px;border:2px solid rgba(255,255,255,.7);filter:brightness(.94);}
+  .token .ears{position:absolute;inset:auto 0 19px 0;height:24px;}
+  .token .ears::before,.token .ears::after{content:"";position:absolute;top:0;width:10px;height:24px;border-radius:99px;background:var(--rabbit-color);border:2px solid rgba(255,255,255,.72);}
+  .token .ears::before{left:8px;transform:rotate(-12deg);} .token .ears::after{right:8px;transform:rotate(12deg);}
+  .token .head{position:absolute;left:6px;right:6px;bottom:8px;height:24px;border-radius:48% 48% 44% 44%;background:var(--rabbit-color);border:2px solid rgba(255,255,255,.78);}
+  .token .head::before,.token .head::after{content:"";position:absolute;top:9px;width:4px;height:4px;border-radius:50%;background:#222;}
+  .token .head::before{left:7px;} .token .head::after{right:7px;}
+  .token .name-tag{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);background:rgba(255,255,255,.95);border:2px solid rgba(93,45,16,.14);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:1000;color:#512509;white-space:nowrap;max-width:90px;overflow:hidden;text-overflow:ellipsis;}
+  .token.active{animation:activeBounce .7s infinite alternate;}
+  @keyframes activeBounce{from{transform:translate(-50%,-76%)}to{transform:translate(-50%,-88%)}}
+  .token.falling{animation:fallIn .72s ease forwards;}
+  @keyframes fallIn{0%{transform:translate(-50%,-76%) scale(1) rotate(0);opacity:1;}70%{transform:translate(-50%,-52%) scale(.35) rotate(210deg);opacity:.8;}100%{transform:translate(-50%,-44%) scale(.06) rotate(360deg);opacity:0;}}
+
+  .card-area{display:flex;flex-direction:column;gap:12px;}
+  .card-display{min-height:210px;border-radius:28px;border:5px solid #fff;background:radial-gradient(circle at 20% 16%, rgba(255,255,255,.8), transparent 25%),linear-gradient(145deg,#fffdf0,#ffe097);box-shadow:var(--shadow);display:grid;place-items:center;text-align:center;padding:18px;position:relative;overflow:hidden;}
+  .card-display::before{content:"";position:absolute;inset:12px;border:3px dashed rgba(124,61,19,.22);border-radius:22px;pointer-events:none;}
+  .card-face{position:relative;z-index:2;}
+  .card-icon{font-size:70px;line-height:1;margin-bottom:8px;}
+  .card-title{font-size:30px;font-weight:1000;color:#7a3b12;text-shadow:0 2px 0 rgba(255,255,255,.6);}
+  .card-tip{font-size:14px;color:#8a5a2d;font-weight:800;margin-top:6px;}
+  .card-buttons{display:grid;grid-template-columns:1fr;gap:10px;}
+  .status-box{border-radius:20px;background:#fff8dc;border:3px solid rgba(255,255,255,.86);padding:10px;}
+  .status-title{font-size:15px;font-weight:1000;color:#7a3b12;margin-bottom:8px;}
+  .log{height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;}
+  .log-item{background:#fff;border-radius:12px;padding:7px 8px;border-left:6px solid #ffbf41;line-height:1.35;}
+  .score-list{display:flex;flex-direction:column;gap:8px;}
+  .score-row{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:7px 8px;font-weight:900;}
+  .progress-track{height:10px;border-radius:999px;background:#f1d494;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#69d958,#ffcc4b,#ff7846);border-radius:999px;width:0%;}
+  .modal{position:fixed;inset:0;background:rgba(60,28,8,.45);display:none;place-items:center;z-index:100;padding:20px;}
+  .modal.show{display:grid;}
+  .modal-card{width:min(520px,92vw);border-radius:34px;border:8px solid #fff;background:linear-gradient(145deg,#fffdf1,#ffd979);box-shadow:0 24px 40px rgba(43,19,6,.28);text-align:center;padding:24px;animation:pop .22s ease;}
+  @keyframes pop{from{transform:scale(.86);opacity:.4}to{transform:scale(1);opacity:1}}
+  .modal-emoji{font-size:72px;line-height:1;}
+  .modal-title{font-size:34px;font-weight:1000;color:#7a3b12;margin:8px 0;text-shadow:0 2px 0 #fff;}
+  .modal-text{font-size:17px;font-weight:800;color:#7d4d22;line-height:1.5;margin-bottom:16px;}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden;}
+  .confetti i{position:absolute;top:-20px;width:10px;height:18px;border-radius:3px;background:var(--c);animation:confettiFall 1.8s linear forwards;}
+  @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+
+  @media (max-width:1180px){
+    .layout{grid-template-columns:310px 1fr;}
+    .right-panel{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .card-area{display:contents;}
+    .log{height:180px;}
+  }
+  @media (max-width:840px){
+    .page{padding:10px;}
+    .topbar{align-items:flex-start;flex-direction:column;}
+    .toolbar{justify-content:flex-start;}
+    .layout{grid-template-columns:1fr;}
+    .right-panel{display:block;}
+    .board{min-height:460px;}
+    .cell{width:7.8%;}
+    .carrot-station{width:72px;height:72px;}
+    .carrot-ring{inset:10px;border-width:8px;}
+    .carrot-station::before{display:none;content:"";}
+    .mini-bush{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="logo-bunny">🐰</div>
+      <div>
+        <h1>小兔闯关</h1>
+        <div class="sub-title">抽卡前进 · 转萝卜换陷阱 · 小心掉洞！</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn small" id="soundBtn">音效：开</button>
+      <button class="btn small" id="fallModeBtn">掉坑：小兔回起点</button>
+      <button class="btn danger small" id="resetBtn">重新开局</button>
+    </div>
+  </header>
+  <main class="layout">
+    <section class="panel">
+      <h2>选择小兔 <button class="btn small" id="editRosterBtn">编辑名单</button></h2>
+      <div class="hint">点击学生名字加入游戏；每个学生会自动分到一只不同颜色的小兔。</div>
+      <div class="student-list" id="studentList"></div>
+      <div class="edit-box" id="editBox">
+        <textarea id="rosterText"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn small" id="saveRosterBtn">保存名单</button>
+          <button class="btn small" id="restoreRosterBtn">恢复默认</button>
+        </div>
+      </div>
+      <h2 style="margin-top:14px;">参赛小兔</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn small primary" id="startBtn">开始 / 更新棋盘</button>
+        <button class="btn small" id="quickBtn">示例4人</button>
+        <button class="btn small" id="clearBtn">清空</button>
+      </div>
+      <div class="selected-players" id="selectedPlayers"></div>
+    </section>
+    <section class="game-wrap">
+      <div class="current-banner">
+        <div class="current-player" id="currentPlayerBox"><span>🐰</span><span>请选择小兔</span></div>
+        <div class="turn-pill" id="turnInfo">第 1 轮</div>
+      </div>
+      <div class="scene-card">
+        <div class="scene-title">俯视同心圆棋盘版</div>
+        <div class="board" id="board">
+          <div class="board-grid"></div>
+          <div class="ring-guide outer"></div>
+          <div class="ring-guide mid"></div>
+          <div class="ring-guide inner"></div>
+          <div class="ladder outerToMid"><span class="rung r1"></span><span class="rung r2"></span><span class="rung r3"></span></div>
+          <div class="ladder midToInner"><span class="rung r1"></span><span class="rung r2"></span><span class="rung r3"></span></div>
+          <div class="mini-bush b1"></div>
+          <div class="mini-bush b2"></div>
+          <div class="mini-bush b3"></div>
+          <div class="mini-bush b4"></div>
+          <div class="start-sign">START</div>
+          <div class="carrot-station" id="carrotStation" title="转萝卜">
+            <div class="carrot-ring"></div>
+            <div class="carrot" id="carrot"><div class="leaf"></div><div class="root"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="panel right-panel">
+      <div class="card-area">
+        <div class="card-display" id="cardDisplay">
+          <div class="card-face">
+            <div class="card-icon">🃏</div>
+            <div class="card-title">准备抽卡</div>
+            <div class="card-tip">抽到 1 / 2 / 3 就前进；抽到萝卜就换陷阱。</div>
+          </div>
+        </div>
+        <div class="card-buttons">
+          <button class="btn primary" id="drawBtn">抽一张卡</button>
+          <button class="btn" id="executeBtn" disabled>执行卡片</button>
+          <button class="btn" id="nextBtn">下一位小兔</button>
+        </div>
+        <div class="status-box">
+          <div class="status-title">小兔进度</div>
+          <div class="score-list" id="scoreList"></div>
+        </div>
+        <div class="status-box">
+          <div class="status-title">游戏记录</div>
+          <div class="log" id="logBox"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <div class="modal-emoji" id="modalEmoji">🐰</div>
+    <div class="modal-title" id="modalTitle">提示</div>
+    <div class="modal-text" id="modalText"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn primary" id="modalOk">继续</button>
+      <button class="btn danger" id="modalReset">重新开局</button>
+    </div>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+(() => {
+  const DEFAULT_ROSTER = ['Rocket','Cassie','Rachel','Bobo','Hannah','Cici','Joe','Leon','Sylvia','Gorman','Ryan','Aaron','Annie','Yuki','Linna','Helen','Ken','Charlie','Via','Eva','Zoey'];
+  const rabbitColors = ['#ff63b5','#48c7ff','#a36cff','#ff983e','#3edb72','#ffdb3b','#5a7cff','#ff5f5f','#38d5c8','#b984ff'];
+  const path = [
+    // 外圈：完整绕一圈（保持数量）
+    [23,78],[17,69],[14,58],[15,47],[20,36],[28,27],[39,21],[51,19],[63,21],[74,27],[82,36],[87,47],[88,58],[84,69],[77,77],[66,83],[53,85],[40,83],[29,79],
+    // 第二圈：更规整，稍微往外扩
+    [27.5,59.2],[26.2,49.4],[30.3,40.3],[38.9,33.6],[50.1,31.0],[61.6,33.0],[70.7,39.1],[75.5,48.0],[75.0,57.8],[69.3,66.3],[59.6,71.7],[48.0,72.8],[37.0,69.4],
+    // 第三圈：更整齐，最后站到萝卜上算赢
+    [37.5,55.1],[38.3,46.9],[45.1,41.1],[54.6,40.4],[62.5,45.1],[64.9,53.0],[60.9,60.5],[52.2,64.0],[43.0,61.8],[50,49]
+  ];
+  const finishIndex = path.length - 1;
+  let roster = loadRoster();
+  let selected = [];
+  let players = [];
+  let activeIndex = 0;
+  let round = 1;
+  let trapIndex = 6;
+  let currentCard = null;
+  let moving = false;
+  let soundOn = true;
+  let fullResetOnFall = false;
+  let carrotDeg = 0;
+  let actionResetGame = false;
+
+  const $ = (id) => document.getElementById(id);
+  const board = $('board');
+  const studentList = $('studentList');
+  const selectedPlayers = $('selectedPlayers');
+  const scoreList = $('scoreList');
+  const logBox = $('logBox');
+  const cardDisplay = $('cardDisplay');
+  const drawBtn = $('drawBtn');
+  const executeBtn = $('executeBtn');
+  const nextBtn = $('nextBtn');
+  const currentPlayerBox = $('currentPlayerBox');
+  const turnInfo = $('turnInfo');
+  const carrot = $('carrot');
+  const modal = $('modal');
+  const modalEmoji = $('modalEmoji');
+  const modalTitle = $('modalTitle');
+  const modalText = $('modalText');
+
+  function loadRoster(){
+    try{
+      const saved = localStorage.getItem('littleRabbitRoster');
+      if(saved){
+        const arr = JSON.parse(saved);
+        if(Array.isArray(arr) && arr.length) return arr;
+      }
+    }catch(e){}
+    return DEFAULT_ROSTER.slice();
+  }
+  function saveRoster(){ localStorage.setItem('littleRabbitRoster', JSON.stringify(roster)); }
+  function randomTrap(){
+    let n;
+    do{ n = 2 + Math.floor(Math.random() * (finishIndex - 4)); }while(n === trapIndex);
+    return n;
+  }
+  function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+  function escapeHtml(str){ return String(str).replace(/[&<>'"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[s])); }
+  function cssEscape(str){ if(window.CSS && CSS.escape) return CSS.escape(str); return String(str).replace(/"/g, '\\"'); }
+
+  function renderRoster(){
+    studentList.innerHTML = '';
+    roster.forEach(name => {
+      const chip = document.createElement('button');
+      chip.className = 'chip' + (selected.includes(name) ? ' selected' : '');
+      chip.textContent = name;
+      chip.onclick = () => toggleStudent(name);
+      studentList.appendChild(chip);
+    });
+    $('rosterText').value = roster.join('\n');
+  }
+  function toggleStudent(name){
+    if(selected.includes(name)) selected = selected.filter(n => n !== name);
+    else selected.push(name);
+    syncPlayersFromSelected(false);
+    renderRoster(); renderSelected();
+  }
+  function syncPlayersFromSelected(keepProgress = true){
+    const old = players;
+    players = selected.map((name, i) => {
+      const existed = old.find(p => p.name === name);
+      return {
+        name,
+        color: existed ? existed.color : rabbitColors[i % rabbitColors.length],
+        pos: keepProgress && existed ? existed.pos : 0,
+        finished: keepProgress && existed ? existed.finished : false
+      };
+    });
+    if(activeIndex >= players.length) activeIndex = 0;
+  }
+  function renderSelected(){
+    selectedPlayers.innerHTML = '';
+    if(!selected.length){
+      selectedPlayers.innerHTML = '<div class="hint">还没有参赛小兔。可以先点“示例4人”试玩。</div>';
+      return;
+    }
+    selected.forEach((name, i) => {
+      const p = players.find(x => x.name === name) || { color: rabbitColors[i % rabbitColors.length] };
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `<div class="rabbit-dot" style="background:${p.color}">🐰</div><div class="player-name">${escapeHtml(name)}</div><button class="mini-btn" title="换颜色">换色</button><button class="mini-btn" title="移除">×</button>`;
+      row.children[2].onclick = () => changeColor(name);
+      row.children[3].onclick = () => removeStudent(name);
+      selectedPlayers.appendChild(row);
+    });
+  }
+  function changeColor(name){
+    const p = players.find(x => x.name === name);
+    if(!p) return;
+    const idx = rabbitColors.indexOf(p.color);
+    p.color = rabbitColors[(idx + 1) % rabbitColors.length];
+    renderSelected(); renderTokens(); renderScore();
+  }
+  function removeStudent(name){
+    selected = selected.filter(n => n !== name);
+    syncPlayersFromSelected(true);
+    renderRoster(); renderSelected(); renderTokens(); renderScore(); updateCurrent();
+  }
+
+  function positionLadders(){
+    const ladders = [
+      { selector: '.ladder.outerToMid', from: 18, to: 19 },
+      { selector: '.ladder.midToInner', from: 31, to: 32 }
+    ];
+    const bw = board.clientWidth;
+    const bh = board.clientHeight;
+    const sampleCell = board.querySelector('.cell');
+    const cellSize = sampleCell ? sampleCell.getBoundingClientRect().width : bw * 0.0555;
+    ladders.forEach(item => {
+      const el = board.querySelector(item.selector);
+      if(!el) return;
+      const a = path[item.from];
+      const b = path[item.to];
+      const x1 = bw * a[0] / 100;
+      const y1 = bh * a[1] / 100;
+      const x2 = bw * b[0] / 100;
+      const y2 = bh * b[1] / 100;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+      const width = Math.max(36, dist - cellSize * 0.9);
+      el.style.left = ((x1 + x2) / 2) + 'px';
+      el.style.top = ((y1 + y2) / 2) + 'px';
+      el.style.width = width + 'px';
+      el.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+    });
+  }
+
+  function initBoard(){
+    board.querySelectorAll('.cell,.token').forEach(el => el.remove());
+    path.forEach((pt, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (i === 0 ? ' start' : '') + (i === finishIndex ? ' finish' : '') + (i === trapIndex ? ' trap' : '');
+      cell.style.left = pt[0] + '%';
+      cell.style.top = pt[1] + '%';
+      if(i === 0) cell.innerHTML = '<span class="label">起点</span>';
+      else if(i === finishIndex) cell.innerHTML = '<span class="label">终点</span>';
+      else if(i === trapIndex) cell.innerHTML = '';
+      board.appendChild(cell);
+    });
+    renderTokens();
+    positionLadders();
+  }
+  function updateTrapCell(){
+    board.querySelectorAll('.cell').forEach((cell, i) => {
+      cell.classList.toggle('trap', i === trapIndex);
+      if(i === trapIndex) cell.innerHTML = '';
+      else if(i === 0) cell.innerHTML = '<span class="label">起点</span>';
+      else if(i === finishIndex) cell.innerHTML = '<span class="label">终点</span>';
+      else cell.innerHTML = '';
+    });
+  }
+  function renderTokens(){
+    board.querySelectorAll('.token').forEach(el => el.remove());
+    players.forEach((p, i) => {
+      const token = document.createElement('div');
+      token.className = 'token' + (i === activeIndex ? ' active' : '');
+      token.dataset.name = p.name;
+      token.style.setProperty('--rabbit-color', p.color);
+      setTokenPosition(token, p.pos, i);
+      token.innerHTML = `<div class="ears"></div><div class="head"></div><div class="base"></div><div class="name-tag">${escapeHtml(p.name)}</div>`;
+      board.appendChild(token);
+    });
+  }
+  function setTokenPosition(token, pos, playerIndex){
+    const pt = path[Math.max(0, Math.min(finishIndex, pos))];
+    const same = players.filter(p => p.pos === pos).map(p => p.name);
+    const order = same.indexOf(token.dataset.name);
+    const spread = same.length > 1 ? (order - (same.length - 1) / 2) : 0;
+    token.style.left = `calc(${pt[0]}% + ${spread * 15}px)`;
+    token.style.top = `calc(${pt[1]}% + ${(playerIndex % 2) * 9}px)`;
+  }
+  function refreshTokenPositions(){
+    board.querySelectorAll('.token').forEach((token) => {
+      const p = players.find(x => x.name === token.dataset.name);
+      if(p) setTokenPosition(token, p.pos, players.indexOf(p));
+      token.classList.toggle('active', players.indexOf(p) === activeIndex);
+    });
+  }
+  function renderScore(){
+    scoreList.innerHTML = '';
+    if(!players.length){ scoreList.innerHTML = '<div class="hint">选择小兔后显示进度。</div>'; return; }
+    players.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'score-row';
+      const percent = Math.round((p.pos / finishIndex) * 100);
+      row.innerHTML = `<div class="rabbit-dot" style="background:${p.color}">🐰</div><div><div>${i === activeIndex ? '👉 ' : ''}${escapeHtml(p.name)}</div><div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div></div><div>${p.pos}/${finishIndex}</div>`;
+      scoreList.appendChild(row);
+    });
+  }
+  function updateCurrent(){
+    if(!players.length){
+      currentPlayerBox.innerHTML = '<span>🐰</span><span>请选择小兔</span>';
+      turnInfo.textContent = '第 1 轮';
+      return;
+    }
+    const p = players[activeIndex];
+    currentPlayerBox.innerHTML = `<span class="rabbit-dot" style="background:${p.color}">🐰</span><span>轮到 ${escapeHtml(p.name)}</span>`;
+    turnInfo.textContent = `第 ${round} 轮`;
+    refreshTokenPositions(); renderScore();
+  }
+  function setCard(card){
+    currentCard = card;
+    executeBtn.disabled = !card;
+    if(!card){
+      cardDisplay.innerHTML = '<div class="card-face"><div class="card-icon">🃏</div><div class="card-title">准备抽卡</div><div class="card-tip">抽到 1 / 2 / 3 就前进；抽到萝卜就换陷阱。</div></div>';
+      return;
+    }
+    if(card.type === 'step'){
+      const feet = '👣'.repeat(Math.min(card.steps, 2));
+      cardDisplay.innerHTML = `<div class="card-face"><div class="card-icon">${feet}${card.steps === 3 ? '✨' : ''}</div><div class="card-title">前进 ${card.steps} 步</div><div class="card-tip">一步一步走，小心正好踩到陷阱！</div></div>`;
+    }else{
+      cardDisplay.innerHTML = '<div class="card-face"><div class="card-icon">🥕</div><div class="card-title">转萝卜</div><div class="card-tip">陷阱洞会换到一个新位置。</div></div>';
+    }
+  }
+  function drawCard(){
+    if(moving || !players.length) return alertSmall('先选择小兔，再开始抽卡。');
+    const roll = Math.random();
+    let card;
+    if(roll < 0.15){
+      card = {type:'carrot'};
+    }else if(roll < 0.95){
+      card = {type:'step', steps:1 + Math.floor(Math.random() * 5)};
+    }else{
+      card = {type:'step', steps:6 + Math.floor(Math.random() * 5)};
+    }
+    setCard(card); beep('draw');
+    addLog(`🃏 ${players[activeIndex].name} 抽到：${card.type === 'step' ? '前进 ' + card.steps + ' 步' : '转萝卜'}`);
+  }
+  async function executeCard(){
+    if(moving || !currentCard || !players.length) return;
+    moving = true;
+    actionResetGame = false;
+    executeBtn.disabled = true; drawBtn.disabled = true; nextBtn.disabled = true;
+    if(currentCard.type === 'step') await movePlayer(activeIndex, currentCard.steps);
+    else await spinCarrotAndTrap();
+    setCard(null);
+    moving = false;
+    drawBtn.disabled = false;
+    nextBtn.disabled = false;
+    renderScore();
+    if(players.length && !actionResetGame){
+      nextTurn(true);
+    }
+  }
+  async function movePlayer(index, steps){
+    const p = players[index];
+    const targetPos = Math.min(finishIndex, p.pos + steps);
+    while(p.pos < targetPos){
+      p.pos += 1;
+      refreshTokenPositions(); renderScore(); beep('step');
+      await sleep(460);
+    }
+    if(p.pos >= finishIndex){
+      p.pos = finishIndex;
+      refreshTokenPositions();
+      await winPlayer(index);
+      return;
+    }
+    if(p.pos === trapIndex){
+      await fallPlayer(index, '刚好停在陷阱洞');
+      return;
+    }
+    addLog(`🐰 ${p.name} 走到了第 ${p.pos} 格。`);
+  }
+  async function spinCarrotAndTrap(){
+    carrotDeg += 1080 + Math.floor(Math.random() * 360);
+    carrot.classList.add('spinning');
+    carrot.style.transform = `rotate(${carrotDeg}deg)`;
+    beep('spin');
+    await sleep(700);
+    carrot.classList.remove('spinning');
+    trapIndex = randomTrap();
+    updateTrapCell();
+    addLog(`🥕 萝卜转动！陷阱洞换到了第 ${trapIndex} 格。`);
+    await sleep(300);
+    const victims = players.map((p, i) => p.pos === trapIndex ? i : -1).filter(i => i >= 0);
+    if(victims.length){
+      for(const idx of victims) await fallPlayer(idx, '萝卜转完后，陷阱刚好出现在脚下');
+    }else addLog('✅ 没有小兔站在新陷阱上，安全！');
+  }
+  async function fallPlayer(index, reason){
+    const p = players[index];
+    addLog(`🕳️ ${p.name} 掉进洞里！原因：${reason}。`);
+    beep('fall');
+    const token = board.querySelector(`.token[data-name="${cssEscape(p.name)}"]`);
+    if(token) token.classList.add('falling');
+    await sleep(780);
+    if(fullResetOnFall){
+      actionResetGame = true;
+      openModal('🕳️', '掉进陷阱！', `${p.name} 掉进洞里，本局重新开始。`, true);
+      resetGame(false);
+    }else{
+      p.pos = 0;
+      renderTokens(); renderScore();
+      openModal('🕳️', '掉进陷阱！', `${p.name} 掉进洞里，回到起点重新闯关。`, false);
+    }
+  }
+  async function winPlayer(index){
+    const p = players[index];
+    p.finished = true;
+    addLog(`🏆 ${p.name} 成功闯关！`);
+    beep('win'); fireConfetti();
+    openModal('🏆', '闯关成功！', `${p.name} 抵达终点，成功躲过陷阱！`, false);
+  }
+  function nextTurn(auto = false){
+    if(moving || !players.length) return;
+    activeIndex = (activeIndex + 1) % players.length;
+    if(activeIndex === 0) round++;
+    setCard(null); updateCurrent();
+    addLog(`${auto ? '自动切换：' : '👉 '}轮到 ${players[activeIndex].name}。`);
+  }
+  function resetGame(clearLog = true){
+    syncPlayersFromSelected(false);
+    players.forEach(p => { p.pos = 0; p.finished = false; });
+    activeIndex = 0; round = 1; currentCard = null; trapIndex = randomTrap();
+    setCard(null); initBoard(); updateCurrent(); renderSelected(); renderScore();
+    if(clearLog) logBox.innerHTML = '';
+    addLog('🌱 新一局开始，陷阱位置已随机生成。');
+  }
+  function addLog(text){
+    const item = document.createElement('div');
+    item.className = 'log-item';
+    item.textContent = text;
+    logBox.prepend(item);
+  }
+  function openModal(emoji, title, text, hideContinue){
+    modalEmoji.textContent = emoji;
+    modalTitle.textContent = title;
+    modalText.textContent = text;
+    $('modalOk').style.display = hideContinue ? 'none' : '';
+    modal.classList.add('show');
+  }
+  function closeModal(){ modal.classList.remove('show'); }
+  function alertSmall(text){ openModal('🐰', '还不能开始', text, false); }
+  function fireConfetti(){
+    const wrap = $('confetti');
+    wrap.innerHTML = '';
+    const colors = ['#ff5b6d','#ffd447','#42c765','#4bb7ff','#a36cff','#ff983e'];
+    for(let i = 0; i < 70; i++){
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.setProperty('--c', colors[Math.floor(Math.random() * colors.length)]);
+      p.style.animationDelay = Math.random() * 0.4 + 's';
+      p.style.transform = `rotate(${Math.random() * 180}deg)`;
+      wrap.appendChild(p);
+    }
+    setTimeout(() => wrap.innerHTML = '', 2200);
+  }
+  function beep(type){
+    if(!soundOn) return;
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const freq = type === 'fall' ? 150 : type === 'win' ? 660 : type === 'spin' ? 420 : type === 'draw' ? 520 : 340;
+      osc.type = type === 'fall' ? 'sawtooth' : 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.08, ctx.currentTime + .02);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + (type === 'fall' ? .35 : .16));
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + (type === 'fall' ? .38 : .18));
+    }catch(e){}
+  }
+
+  $('editRosterBtn').onclick = () => $('editBox').classList.toggle('show');
+  $('saveRosterBtn').onclick = () => {
+    const names = $('rosterText').value.split(/[\n,，、]+/).map(s => s.trim()).filter(Boolean);
+    if(!names.length) return alertSmall('名单不能为空。');
+    roster = Array.from(new Set(names));
+    selected = selected.filter(n => roster.includes(n));
+    syncPlayersFromSelected(true); saveRoster(); renderRoster(); renderSelected(); resetGame(false);
+  };
+  $('restoreRosterBtn').onclick = () => {
+    roster = DEFAULT_ROSTER.slice(); saveRoster(); selected = []; syncPlayersFromSelected(false); renderRoster(); renderSelected(); resetGame(false);
+  };
+  $('quickBtn').onclick = () => { selected = roster.slice(0, 4); syncPlayersFromSelected(false); renderRoster(); renderSelected(); resetGame(); };
+  $('clearBtn').onclick = () => { selected = []; syncPlayersFromSelected(false); renderRoster(); renderSelected(); resetGame(); };
+  $('startBtn').onclick = () => { syncPlayersFromSelected(false); resetGame(); };
+  $('resetBtn').onclick = () => resetGame();
+  $('soundBtn').onclick = () => { soundOn = !soundOn; $('soundBtn').textContent = '音效：' + (soundOn ? '开' : '关'); };
+  $('fallModeBtn').onclick = () => {
+    fullResetOnFall = !fullResetOnFall;
+    $('fallModeBtn').textContent = fullResetOnFall ? '掉坑：整局重开' : '掉坑：小兔回起点';
+  };
+  drawBtn.onclick = drawCard;
+  executeBtn.onclick = executeCard;
+  nextBtn.onclick = nextTurn;
+  $('modalOk').onclick = closeModal;
+  $('modalReset').onclick = () => { closeModal(); resetGame(); };
+  $('carrotStation').onclick = () => {
+    if(moving || !players.length) return;
+    setCard({ type:'carrot' });
+  };
+  window.addEventListener('resize', () => positionLadders());
+
+  selected = roster.slice(0, 4);
+  syncPlayersFromSelected(false);
+  trapIndex = randomTrap();
+  renderRoster(); renderSelected(); initBoard(); renderScore(); updateCurrent(); setCard(null);
+  addLog('🌱 可以直接用示例4人试玩，也可以重新选择学生。');
+})();
+</script>
+</body>
+</html>
